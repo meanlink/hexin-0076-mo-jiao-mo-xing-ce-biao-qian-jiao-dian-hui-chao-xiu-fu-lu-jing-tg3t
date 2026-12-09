@@ -1,4 +1,4 @@
-from fastapi import APIRouter,Depends
+from fastapi import APIRouter,Depends,Query
 
 from core.access import allow
 from core.db import transaction
@@ -18,6 +18,12 @@ def original(ref:Code,_=Depends(allow())):
 def create(ref:Code,body:Reading,user=Depends(allow("operator","admin"))):
     with transaction() as conn:
         return cases.create(conn,ref,body,user["id"])
+
+
+@router.get("/albums/{album}/adhesive-cases")
+def look_back(album:str,limit:int=Query(200,ge=1,le=200),_=Depends(allow())):
+    with transaction() as conn:
+        return reads.album_cases(conn,album,limit)
 
 
 @router.get("/adhesive-cases/{key}")
